@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: tomato-live-backend
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASS}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 20000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  data:
+    redis:
+      url: ${REDIS_URL}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${PORT:8080}
+
+springdoc:
+  swagger-ui:
+    path: /docs
+    operations-sorter: method
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
+  webhook:
+    secret: ${WEBHOOK_SECRET:whsec_aiopen_r2_test}
+    max-age-seconds: 300
+  eval:
+    enabled: ${EVAL_ENABLED:true}
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+  redis:
+    url: ${REDIS_URL}
+    rider-geo-key: riders:geo
+    order-idempotency-ttl-seconds: 86400
