@@ -18,7 +18,15 @@ public class ActorService {
 
     @Transactional
     public Actor createActor(Role role, String displayName, Integer capacity) {
+        return createActor(role, displayName, capacity, null, null);
+    }
+
+    @Transactional
+    public Actor createActor(Role role, String displayName, Integer capacity, Double lat, Double lng) {
         Actor actor = new Actor(UUID.randomUUID().toString(), role, displayName, capacity);
+        if (lat != null && lng != null) {
+            actor.setLocation(lat, lng);
+        }
         return actorRepository.save(actor);
     }
 

@@ -2,7 +2,9 @@ package com.tomatolive.payment;
 
 import com.tomatolive.common.NotFoundException;
 import com.tomatolive.order.Order;
+import com.tomatolive.order.OrderChangedEvent;
 import com.tomatolive.order.OrderRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -15,15 +17,18 @@ public class PaymentService {
     private final PaymentEventRepository paymentEventRepository;
     private final OrderRepository orderRepository;
     private final TransactionTemplate transactionTemplate;
+    private final ApplicationEventPublisher eventPublisher;
 
     public PaymentService(
             PaymentEventRepository paymentEventRepository,
             OrderRepository orderRepository,
-            TransactionTemplate transactionTemplate
+            TransactionTemplate transactionTemplate,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.paymentEventRepository = paymentEventRepository;
         this.orderRepository = orderRepository;
         this.transactionTemplate = transactionTemplate;
+        this.eventPublisher = eventPublisher;
     }
 
     public PaymentWebhookResponse processWebhookEvent(PaymentWebhookRequest request) {
@@ -49,6 +54,9 @@ public class PaymentService {
                     order.markPaymentSucceeded(eventId);
                     Order savedOrder = orderRepository.saveAndFlush(order);
                     paymentEventRepository.saveAndFlush(event);
+                    eventPublisher.publishEvent(
+                            OrderChangedEvent.from(savedOrder, OrderChangedEvent.TYPE_STATUS_UPDATED)
+                    );
                     return new PaymentWebhookResponse(
                             "processed",
                             eventId,

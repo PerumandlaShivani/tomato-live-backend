@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -28,5 +29,15 @@ public class RiderOfferController {
             @PathVariable String id
     ) {
         return ResponseEntity.ok(dispatchService.getActivePendingOffers(principal, id));
+    }
+
+    @PostMapping("/{id}/offers/{offerId}/accept")
+    @Operation(summary = "Accept a PENDING delivery offer atomically with pessimistic locking")
+    public ResponseEntity<OfferAcceptResponse> acceptOffer(
+            @AuthenticationPrincipal ActorPrincipal principal,
+            @PathVariable String id,
+            @PathVariable String offerId
+    ) {
+        return ResponseEntity.ok(dispatchService.acceptOffer(principal, id, offerId));
     }
 }

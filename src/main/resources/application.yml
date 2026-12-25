@@ -53,3 +53,15 @@ app:
     url: ${REDIS_URL}
     rider-geo-key: riders:geo
     order-idempotency-ttl-seconds: 86400
+    rider-online-ttl-seconds: ${RIDER_ONLINE_TTL_SECONDS:60}
+  dispatch:
+    queue-key: dispatch:queue
+    offer-ttl-seconds: ${DISPATCH_OFFER_TTL_SECONDS:30}
+    search-radius-km: ${DISPATCH_SEARCH_RADIUS_KM:50.0}
+    worker-poll-interval-ms: ${DISPATCH_WORKER_POLL_MS:500}
+    timeout-check-interval-ms: ${DISPATCH_TIMEOUT_CHECK_MS:2000}
+    retry-delay-ms: ${DISPATCH_RETRY_DELAY_MS:5000}
+  tracking:
+    avg-speed-kmh: ${TRACKING_AVG_SPEED_KMH:25.0}
+    pickup-buffer-seconds: ${TRACKING_PICKUP_BUFFER_SECONDS:180}
+    sse-timeout-ms: ${TRACKING_SSE_TIMEOUT_MS:1800000}

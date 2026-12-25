@@ -30,6 +30,12 @@ public class Actor {
     @Column(name = "capacity")
     private Integer capacity;
 
+    @Column(name = "lat")
+    private Double lat;
+
+    @Column(name = "lng")
+    private Double lng;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -68,6 +74,19 @@ public class Actor {
 
     public Integer getCapacity() {
         return capacity;
+    }
+
+    public Double getLat() {
+        return lat;
+    }
+
+    public Double getLng() {
+        return lng;
+    }
+
+    public void setLocation(Double lat, Double lng) {
+        this.lat = lat;
+        this.lng = lng;
     }
 
     public Instant getCreatedAt() {

@@ -16,6 +16,7 @@ import com.tomatolive.security.ActorPrincipal;
 import com.tomatolive.security.Role;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ public class OrderService {
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
     private final TransactionTemplate transactionTemplate;
+    private final ApplicationEventPublisher eventPublisher;
     private final Duration idempotencyTtl;
 
     public OrderService(
@@ -41,6 +43,7 @@ public class OrderService {
             StringRedisTemplate redisTemplate,
             ObjectMapper objectMapper,
             TransactionTemplate transactionTemplate,
+            ApplicationEventPublisher eventPublisher,
             AppProperties appProperties
     ) {
         this.orderRepository = orderRepository;
@@ -48,6 +51,7 @@ public class OrderService {
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
         this.transactionTemplate = transactionTemplate;
+        this.eventPublisher = eventPublisher;
         long ttlSeconds = appProperties.redis() != null && appProperties.redis().orderIdempotencyTtlSeconds() > 0
                 ? appProperties.redis().orderIdempotencyTtlSeconds()
                 : 86400L;
@@ -157,6 +161,7 @@ public class OrderService {
 
         order.setStatus(target);
         Order saved = orderRepository.save(order);
+        eventPublisher.publishEvent(OrderChangedEvent.from(saved, OrderChangedEvent.TYPE_STATUS_UPDATED));
         return OrderResponse.from(saved);
     }
 

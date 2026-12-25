@@ -53,8 +53,11 @@ public class EvalService {
             riders.add(new SeededRiderDto(rider.getId(), token, riderCapacity));
         }
 
+        Double nearLat = request.near() != null ? request.near().lat() : null;
+        Double nearLng = request.near() != null ? request.near().lng() : null;
+
         for (int i = 0; i < request.restaurants(); i++) {
-            Actor restaurant = actorService.createActor(Role.RESTAURANT, "eval-restaurant-" + (i + 1), null);
+            Actor restaurant = actorService.createActor(Role.RESTAURANT, "eval-restaurant-" + (i + 1), null, nearLat, nearLng);
             String token = jwtService.generateToken(restaurant.getId(), Role.RESTAURANT);
             restaurants.add(new SeededActorDto(restaurant.getId(), token));
         }
