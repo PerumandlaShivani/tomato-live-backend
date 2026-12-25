@@ -17,6 +17,8 @@ public interface DeliveryOfferRepository extends JpaRepository<DeliveryOffer, St
     @Query("select o.orderId from DeliveryOffer o where o.id = :id")
     Optional<String> findOrderIdById(@Param("id") String id);
 
+    List<DeliveryOffer> findByOrderIdOrderByCreatedAtAsc(String orderId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from DeliveryOffer o where o.id = :id")
     Optional<DeliveryOffer> findByIdForUpdate(@Param("id") String id);
