@@ -213,3 +213,47 @@ docker run --rm -p 8080:8080 \
 1. Point the service to the repository root `Dockerfile`.
 2. Configure the required environment variables (`DB_URL`, `DB_USER`, `DB_PASS`, `REDIS_URL`, `JWT_SECRET`, and optionally `WEBHOOK_SECRET`, `EVAL_ENABLED`, `OPENAI_API_KEY`).
 3. The platform injects `PORT`; the container entrypoint binds automatically to `-Dserver.port=${PORT:-8080}`.
+
+---
+
+## Test Logins & Actor Seeding
+
+No static passwords are stored. Generate test `CUSTOMER`, `RESTAURANT`, and `RIDER` actors with valid JWT tokens via `POST /api/eval/actors` (`EVAL_ENABLED=true`):
+
+```bash
+curl -X POST https://onrender.com \
+  -H "Content-Type: application/json" \
+  -d '{"riders":2,"restaurants":1,"customers":1,"near":{"lat":17.3850,"lng":78.4867},"rider_capacity":2}'
+```
+
+- **Live Swagger UI:** `https://onrender.com`
+- **Webhook Secret (Test Mode):** `whsec_aiopen_r2_test`
+- **Env Template:** Copy `.env.example` to `.env` for local execution (no secrets are stored in Git history).
+
+---
+
+## Feature Status
+
+| ID | Requirement | Status | Implementation |
+| --- | --- | --- | --- |
+| **M1** | JWT Auth, Roles & Uniform Error Format | Complete | `SecurityConfig`, `JwtAuthenticationFilter`, `GlobalExceptionHandler` |
+| **M2** | Order State Machine & Idempotent Creation | Complete | `OrderService` (`PLACED -> ACCEPTED -> READY -> PICKED_UP -> DELIVERED` + `CANCELLED`) |
+| **M3** | Redis GEO Location Store & 60s Offline TTL | Complete | `RiderLocationService` (`riders:geo`, `rider:online:{id}` 60s TTL) |
+| **M4** | Async Dispatch Queue, 30s Timeout & Locks | Complete | `DispatchWorker`, `DispatchService` (`Order -> Actor -> DeliveryOffer` `FOR UPDATE` locks) |
+| **M5** | Live SSE Tracking & Dynamic Haversine ETA | Complete | `TrackingController` (`GET /api/orders/{id}/track`, `SseEmitter`) |
+| **M6** | Signed Payment Webhook & Replay Guard | Complete | `PaymentWebhookController` (`HMAC-SHA256`, 5-min window, `payment_events` dedup) |
+| **M7** | Grounded AI Support & Delay Classification | Complete | `SupportService` (4 live tool calls + deterministic ops delay classifier) |
+| **G1** | Multi-Threaded Dispatch Race Tests | Complete | `DispatchConcurrencyTest` (JUnit 5 concurrent accept & timeout tests) |
+| **G2** | 100-Rider / 300-Order Concurrency Simulator | Complete | `simulator/load_test.py` (stdlib Python load & invariant verifier) |
+
+---
+
+## AI Usage Log
+
+- **Tools Used:** Google Antigravity IDE (Gemini) for modular Spring Boot scaffolding, test generation, and documentation structuring.
+- **How AI Was Used:**
+  1. Scaffolded the Spring Boot 3.4.5 package structure (`actor`, `order`, `payment`, `dispatch`, `tracking`, `support`, `eval`).
+  2. Generated JUnit 5 concurrency race tests (`DispatchConcurrencyTest`) and the zero-dependency Python load simulator (`simulator/load_test.py`).
+  3. Assisted with cloud deployment configuration (Neon JDBC SSL parameters, Upstash `rediss://` TLS config, and GCS Maven Central mirror caching in `Dockerfile`).
+- **Human Verification:** Manually reviewed and verified all state machine transitions, canonical `SELECT FOR UPDATE` lock ordering, HMAC-SHA256 webhook signature verification, Redis TTL rules, and end-to-end live smoke tests on Render.
+
